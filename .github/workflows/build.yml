@@ -1,0 +1,36 @@
+name: Build mod
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build universal macOS mod
+        run: python3 build.py
+
+      - name: Record artifact checksum
+        run: shasum -a 256 build/libs/Mouse-macOS-Fixer-by-jade-1.8.9-0.2.2.jar
+
+      - name: Upload built mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mouse-macOS-Fixer-0.2.2
+          path: build/libs/Mouse-macOS-Fixer-by-jade-1.8.9-0.2.2.jar
+          if-no-files-found: error
