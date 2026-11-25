@@ -1,21 +1,19 @@
 # Mouse macOS Fixer (by jade)
 
-This client-only Forge mod fixes macOS side buttons being reported as the same mouse button in Minecraft 1.8.9.
+Client-side Forge mod for Minecraft 1.8.9 that restores separate bindings for the two side buttons on macOS mice.
 
 ## Install
 
-Copy `dist/Mouse-macOS-Fixer-by-jade-1.8.9-0.2.2.jar` into the `mods` folder for a Forge 1.8.9 instance, then restart Minecraft. The JAR includes a universal macOS native library for Apple Silicon and Intel Macs and the mod logo.
+Download the mod JAR from this repository or from the Build mod workflow artifact. Copy it to the mods folder of a Forge 1.8.9 profile, then restart Minecraft. In Options → Controls, bind the two side buttons separately.
 
-In Options → Controls, assign each side button independently. The mod logs the original Cocoa `buttonNumber` values in the Minecraft log to help diagnose other mice.
+## How it works
 
-## Why this is needed
+Minecraft 1.8.9 uses LWJGL 2 on macOS. Its Cocoa mouse view reports both side buttons as button ID 2. This mod observes the original Cocoa NSEvent.buttonNumber values and maps them back into Minecraft's mouse input path.
 
-Minecraft 1.8.9 uses LWJGL 2 on macOS. Its native Cocoa view hardcodes every `otherMouseDown` and `otherMouseUp` event to button ID `2`. Newer Minecraft uses GLFW, whose Cocoa backend forwards `NSEvent.buttonNumber`. The mod observes those Cocoa events before LWJGL 2 collapses the ID, then substitutes the original ID in Minecraft's mouse input consumers.
+## Source and build
 
-## Build
+All Java sources, the Objective-C native source, mod metadata, logo, and build script are in the repository root. The build script downloads pinned Forge, LaunchWrapper, ASM, Log4j API, and LWJGL dependencies and verifies their SHA-256 hashes before compiling Java 8 bytecode and a universal ARM64/x86_64 macOS native library.
 
-Run `python3 build.py` on macOS with JDK 21 and Xcode command line tools. The script downloads the exact Forge, LaunchWrapper, ASM, Log4j API, and LWJGL compile libraries and checks each SHA-256 digest before use. It compiles Java 8 bytecode and builds the universal ARM64/x86_64 Cocoa bridge from `src/main/native/macos/RawMouseMonitor.m`.
+To build locally, use macOS with JDK 21 and Xcode command line tools, then run python3 build.py from the repository root. The resulting JAR is written to build/libs/Mouse-macOS-Fixer-by-jade-1.8.9-0.2.2.jar.
 
-Every push to `main` also runs the GitHub Actions build on macOS. Open the repository's Actions tab and select the latest **Build mod** run to see the build log and download its JAR artifact.
-
-The version 0.2.2 JAR published on Modrinth is included in this repository for comparison. The Java class files, manifest, and resources from a local rebuild with JDK 21 match that JAR. The native library is compiled from the included Objective-C source by the macOS toolchain.
+Every push to main runs the same build in GitHub Actions on macOS 15. The workflow logs the JAR SHA-256 and uploads the JAR as a downloadable artifact.
