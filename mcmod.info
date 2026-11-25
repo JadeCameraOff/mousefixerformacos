@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "macmousebuttonfix",
+    "name": "Mouse macOS Fixer (by jade)",
+    "description": "Mouse button fix for macOS.",
+    "version": "0.2.2",
+    "mcversion": "1.8.9",
+    "authorList": ["JadeCamera81133"],
+    "logoFile": "logo.jpg"
+  }
+]
