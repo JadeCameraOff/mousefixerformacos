@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"
 DEPENDENCIES = {
     "forge-1.8.9.jar": (
-        "https://maven.minecraftforge.net/net/minecraftforge/forge/1.8.9-11.15.1.2318-1.8.9/forge-1.8.9-11.15.1.2318-1.8.9.jar",
+        "https://maven.minecraftforge.net/net/minecraftforge/forge/1.8.9-11.15.1.2318-1.8.9/forge-1.8.9-11.15.1.2318-1.8.9-universal.jar",
         "596512ad5f12f95d8a3170321543d4455d23b8fe649c68580c5f828fe74f6668",
     ),
     "launchwrapper-1.12.jar": (
@@ -40,8 +40,11 @@ def dependency_path(name, url, expected_hash):
     if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == expected_hash:
         return path
     request = urllib.request.Request(url, headers={"User-Agent": "MouseMacOSFixer build"})
-    with urllib.request.urlopen(request, timeout=60) as response, path.open("wb") as output:
-        shutil.copyfileobj(response, output)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response, path.open("wb") as output:
+            shutil.copyfileobj(response, output)
+    except Exception as error:
+        raise SystemExit("Unable to download " + name + " from " + url + ": " + str(error)) from error
     actual_hash = hashlib.sha256(path.read_bytes()).hexdigest()
     if actual_hash != expected_hash:
         path.unlink(missing_ok=True)
